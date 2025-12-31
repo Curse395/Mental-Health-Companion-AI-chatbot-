@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Mental Health Companion</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .chat-box {
+      width: 400px;
+      background: #020617;
+      border-radius: 8px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+    }
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 10px;
+    }
+    .msg {
+      margin: 6px 0;
+    }
+    .user { color: #38bdf8; }
+    .bot { color: #a7f3d0; }
+    input, button {
+      padding: 8px;
+      border-radius: 4px;
+      border: none;
+    }
+    button {
+      background: #22c55e;
+      margin-left: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-box">
+  <div id="messages"></div>
+
+  <div style="display:flex;">
+    <input id="textInput" placeholder="Type your message..." style="flex:1;" />
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<script>
+  let sessionId = null;
+
+  async function startChat() {
+    const res = await fetch("/api/start", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Zahir", mood: 3 })
+    });
+    const data = await res.json();
+    sessionId = data.session_id;
+    addMessage("bot", data.welcome_message);
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById("textInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    addMessage("user", text);
+    input.value = "";
+
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, text })
+    });
+    const data = await res.json();
+    addMessage("bot", data.reply);
+  }
+
+  function addMessage(sender, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + sender;
+    div.textContent = (sender === "user" ? "You: " : "Bot: ") + text;
+    document.getElementById("messages").appendChild(div);
+  }
+
+  startChat();
+</script>
+
+</body>
+</html>
+
